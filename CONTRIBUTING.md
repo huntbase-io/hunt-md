@@ -69,7 +69,12 @@ public issue.
   as the only option.
 - **Targets resolve to a telemetry plane** — a plane category (`endpoint`,
   `iam`, …) derives it; a store (`siem`, `datalake`) states
-  `telemetry: [identity, …]` (SPEC §6). A query target with no plane warns.
+  `telemetry: [identity, …]` (SPEC §6). A query target with no plane warns,
+  except an intelligence source (`category: intel`, e.g. a MISP instance),
+  which holds no telemetry by design.
+- **Indicator lists from your intelligence** — a list a query step pulls at run
+  time (`out=$name` + `from: { kind: misp-event, step: <slug> }`, SPEC §3.7)
+  still declares a typed `default` snapshot and its provenance.
 - **Say why the hunt exists** — the `hunt:` block (SPEC §3.3): `trigger`,
   `handoff`, and a prose `justification`. Off-vocabulary values warn; a
   missing justification is a `--profile quality` warning.

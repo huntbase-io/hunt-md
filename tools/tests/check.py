@@ -949,6 +949,58 @@ report("type, list default and from: survive md → CACAO → md", _tp_rt["type"
 report("a list of tool paths needs no from: (only volatile members rot)", not any("with no from:" in i.message for i in validate_markdown(_tp.format(ptype="list[path]", default="[a.exe]", from_=""), profile="format")))
 report("…and a year-old tool list is not called stale", not any("indicators observed" in i.message for i in validate_markdown(_tp.format(ptype="list[path]", default="[a.exe]", from_="    from: {kind: advisory, ref: AA, observed: 2020-01-01}\n"), profile="quality")))
 
+print("\nlists filled by a query step + intelligence sources (SPEC §3.7, §6)")
+_lf = """---
+hypothesis: x
+tlp: green
+labels: [attack.t1110]
+parameters:
+  lookback: {{type: duration, default: 7d}}
+  bad_ips:
+    type: list[ip]
+    default: ["203.0.113.1"]
+    from: {{kind: misp-event, step: {step}, ref: ["12"], observed: 2026-11-29}}
+targets:
+  misp: {{category: intel, name: MISP}}
+  siem: {{category: siem, name: SIEM, telemetry: [endpoint]}}
+---
+# t
+## pull
+```mispql target=misp {out}provenance=event_id
+SELECT value, event_id FROM attributes WHERE type = 'ip-src'
+```
+## sweep
+```kql target=siem params=(days=lookback, ips=$bad_ips)
+x {{{{days}}}} {{{{ips}}}} | summarize count() by SrcIP
+```
+→ end
+"""
+_lf_ok = _lf.format(step="pull", out="out=$bad_ips ")
+report("a list filled by a mispql step lints clean (format)", not [i for i in validate_markdown(_lf_ok, profile="format") if i.level != "info"], str(validate_markdown(_lf_ok, profile="format")))
+report("…and the intel target is not asked for a telemetry plane, even under quality", not any("names a store" in i.message for i in validate_markdown(_lf_ok, profile="quality")))
+report("from.step naming no step warns", any("is not a step in this hunt" in i.message for i in validate_markdown(_lf.format(step="nope", out="out=$bad_ips "), profile="format")))
+report("from.step whose step has no out=$<name> warns", any("has no out=$bad_ips" in i.message for i in validate_markdown(_lf.format(step="pull", out=""), profile="format")))
+report("from.step on a scalar parameter warns", any("is for list[" in i.message for i in validate_markdown(_lf_ok.replace("type: list[ip]", "type: ip").replace('default: ["203.0.113.1"]', 'default: "203.0.113.1"'), profile="format")))
+report("huntbase profile names the launch-parameter substitution", any("fills list parameter 'bad_ips'" in i.message for i in validate_markdown(_lf_ok, profile="huntbase")))
+_lf_def = markdown_to_definition(_lf_ok)
+report("definition: dsl mispql, provenance column and from.step preserved",
+       _lf_def["nodes"][0]["primitive_config"]["dsl"] == "mispql"
+       and _lf_def["nodes"][0]["primitive_config"]["x_hunt_attrs"]["provenance"] == "event_id"
+       and _lf_def["hunt"]["meta"]["parameters"]["bad_ips"]["from"]["step"] == "pull")
+_lf_rt = parse_markdown(cacao_to_markdown(markdown_to_cacao(_lf_ok)))
+report("from.step and out=$var survive md → CACAO → md",
+       _lf_rt.meta["parameters"]["bad_ips"]["from"]["step"] == "pull" and _lf_rt.steps[0].lang == "mispql" and _lf_rt.steps[0].attrs.get("out") == "$bad_ips", str(_lf_rt.meta["parameters"]["bad_ips"]))
+_m2m = markdown_to_misp
+_lf_ev = _m2m(_lf_ok, date="2026-11-29")["Event"]
+_lf_q = next(o for o in _lf_ev["Object"] if o["name"] == "threat-hunt-query")
+_lf_qa = {a["object_relation"]: a["value"] for a in _lf_q["Attribute"]}
+report("MISP: mispql → hunt-ex:query-language=\"other\", object label MispQL, query text and fills: note",
+       'hunt-ex:query-language="other"' in [t["name"] for t in _lf_ev["Tag"]] and _lf_qa["query-language"] == "MispQL"
+       and _lf_qa["query"].startswith("SELECT value, event_id") and "fills: bad_ips (list[ip], from: misp-event)" in _lf_qa["comment"])
+from huntmd.core import LANGUAGE_TO_HUNT_EX as _l2h, _HUNTBASE_DSLS as _hbd  # noqa: E402
+report("mispql and storm are known, executable on Huntbase, and share as 'other'",
+       _l2h.get("mispql") == "other" and _l2h.get("storm") == "other" and {"mispql", "storm"} <= _hbd)
+
 print("\nprevalence + baseline (SPEC §5.7)")
 _pv7 = """---
 hypothesis: x

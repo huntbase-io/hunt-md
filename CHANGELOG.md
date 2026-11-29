@@ -1,5 +1,54 @@
 # Changelog
 
+## Unreleased
+
+Additive. A 0.7 hunt lints with the same errors and warnings; the frozen 0.5
+and 0.6 fixtures are unchanged.
+
+### Format (SPEC)
+
+- **§5.1 Languages** — `mispql` (MispQL, the MISP project's SQL-like query
+  language for MISP) and `storm` (Vertex Synapse) are known tags, so they no
+  longer warn as unknown. HUNT-EX has no value for either yet, so both share
+  as `hunt-ex:query-language="other"`; the `threat-hunt-query` object keeps
+  `query-language: MispQL` / `Storm` (free text) and a draft import restores
+  the fence language from it.
+- **§3.7 Lists filled by a query step** — a `list[…]` parameter may name the
+  query step that refreshes it (`from.step`); that step writes
+  `out=$<name>`. Members are the first result column, checked against the
+  member type; `provenance=<column>` (e.g. `event_id`) gives the new
+  `from.ref`. A consumer binds `$name`; it resolves to the step's output when
+  the step ran, else the parameter's snapshot. An empty result is an empty
+  list, not the snapshot.
+- **§6 Intelligence sources** — `category: intel` (a MISP instance, a
+  threat-intelligence graph) holds no telemetry plane by design and is skipped
+  by the plane check.
+
+### Profiles
+
+- **Huntbase** — `mispql` and `storm` are executable. A list filled by a query
+  step is a documented substitution: the consumer runs with the list
+  parameter (snapshot or a value refreshed before launch), and the linter says
+  so on both steps.
+- **MISP** — a list-filling query notes `fills: <name> (<type>, from: <kind>)`
+  and its provenance column in the object `comment`.
+
+### Hunts and examples
+
+- `hunts/ssh-brute-force-infrastructure-from-misp.md` — a MispQL step pulls
+  recent brute-force / TeamTNT IP attributes from MISP into a `list[ip]` with
+  `misp-event` provenance; a KQL sweep of sshd auth logs reads it; a
+  deterministic decision, agent triage, an agent-judged decision and a gated
+  containment action follow. Clean under `format`, `misp` and `quality`.
+- `examples/misp-export/ssh-brute-force-infrastructure-from-misp.misp.json` —
+  its MISP export (re-imports byte-exact).
+
+### Tooling
+
+- `core.LANGUAGES` gains `mispql` and `storm`; `core.list_producers()`;
+  `core.INTEL_CATEGORIES` / `is_intel_source()`. `check.py` covers the new
+  rules.
+
 ## 0.7 — 2026-09-08 (draft)
 
 Every change is additive. A 0.6 hunt validates under 0.7 tooling with the same

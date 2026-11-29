@@ -300,8 +300,57 @@ a query written against the portable placeholder keeps working
 (`where name in~ (split("{{c2_domains}}", ","))`). A runtime MAY offer a native
 list binding as well; the comma form is the contract every profile supports.
 
+**Lists filled by a query step.** A volatile list is often itself the answer
+to a query against an intelligence source (§6): "IP addresses tagged for this
+campaign in the last 30 days". It stays a parameter, so it is typed, carries
+provenance and has a value a runtime without dataflow can launch with. A query
+step fills it at run time by writing `out=$<name>` with the parameter's name,
+and `from.step` names that step:
+
+````markdown
+parameters:
+  brute_force_ips:
+    type: list[ip]
+    default: ["203.0.113.17", "198.51.100.42"]   # the last snapshot
+    from:
+      kind: misp-event
+      step: pull-brute-force-ips   # the step that refreshes the list
+      ref: ["1432", "1517"]        # the events the snapshot came from
+      observed: 2026-11-29
+
+## pull-brute-force-ips
+```mispql target=misp out=$brute_force_ips provenance=event_id
+SELECT value, event_id FROM attributes
+WHERE type IN ('ip-src', 'ip-dst') AND tags = 'tlp:green' AND timestamp >= '7d'
+```
+
+## sweep-auth-logs
+```kql target=siem params=(ips=$brute_force_ips)
+Syslog | where extract(@"from (\S+)", 1, SyslogMessage) in (split("{{ips}}", ","))
+```
+````
+
+- **Members** are the distinct, non-empty values of the step's first result
+  column, checked against the member type. A value that fails the check is
+  dropped and counted in the run, not passed through.
+- **Provenance.** `provenance=<column>` names a result column whose distinct
+  values identify where each member came from — for `misp-event`, the event
+  ids or uuids (uuids when the hunt is shared beyond one instance, since ids
+  are local to it). After a run, `from.ref` is that set and `from.observed` the
+  run date; the step's `target=` says which source to refresh from.
+- **Resolution.** A consumer binds the list as `$name` (preferred: the dataflow
+  is visible) or as the parameter `name`; both mean the same value. It is the
+  step's output when the step ran in this run, else the parameter's launch
+  value (the snapshot, or what the launcher supplied). An empty result is an
+  answer: the list is empty, and does not fall back to the snapshot.
+- **Snapshot.** A runtime MAY write the refreshed list back as `default` with
+  the new `from.ref` and `from.observed`, as a compiler writes back `id` and
+  `version` (§10), so the document shows the age of the list it last ran with.
+
 Lint: an unknown scalar type or list member warns (the value is kept); a
-malformed `from:` warns. `from:` is *expected* on the member types that rot
+malformed `from:` warns; `from.step` that names no step, a step that is not a
+query or collection, or a step with no `out=$<name>`, warns, as does
+`from.step` on a scalar parameter. `from:` is *expected* on the member types that rot
 between campaigns — `domain`, `ip`, `ipv4`, `ipv6`, `url`, `hash` — and a list
 of those without it warns; a list of tool paths, hostnames or usernames ages far
 more slowly and is not held to the same rule (recording `from:` on one is still
@@ -435,6 +484,8 @@ the single table the reference linter and the MISP exporter both read):
 | `cql` | `cql` | CrowdStrike |
 | `sql`, `mysql`, `sqlite`, `osquery` | `sql` | dialects share one value |
 | `cypher`, `kestrel` | `other` | graph / hunting DSLs |
+| `mispql` | `other` | MispQL (MISP project): SQL-like queries over a MISP instance — HUNT-EX has no value yet |
+| `storm` | `other` | Storm (Vertex Synapse): queries over a threat-intelligence graph — HUNT-EX has no value yet |
 | `sigma`, `yara`, `yara-l` | same name | portable detection formats |
 | `stix` | `stix-pattern` | STIX 2 patterning |
 | `suricata`, `snort` | `suricata-snort` | network rules |
@@ -471,6 +522,10 @@ parameter. **Runtime support for `$var` dataflow varies** — a runtime that lac
 it (see the Huntbase profile) lints these steps and offers a documented fallback
 (e.g. session/entity scoping). The format keeps dataflow first-class so it stays
 expressive and CACAO/SOAR-portable.
+
+A query step whose `out=$name` matches a declared `list[…]` parameter fills that
+parameter (§3.7): its rows become a typed indicator list with provenance, so a
+runtime without named binding still has a value to launch with.
 
 ### 5.4 Collections
 ` ```collect ` is a `collection` step (a named data-collection primitive rather
@@ -640,6 +695,11 @@ Declared once in frontmatter `targets:` and referenced by slug. A target is
 - Agent: `{ agent: true, name, model?: <hint> }` — a reasoning agent; the runtime
   binds which one. `model` is an optional non-binding hint.
 - Person/role: `{ role: <role>, name }` or `{ individual: <name> }`.
+- Intelligence source: `{ category: intel, name }` — what is known about
+  adversaries (events, indicators, galaxies), not telemetry about the estate:
+  a MISP instance, a threat-intelligence graph, a feed store. Queries against
+  it usually fill an indicator list (§3.7) or enrich candidates. It resolves to
+  no telemetry plane by design.
 
 **Platform binding is optional and namespaced** — a hunt may pin a target to a
 specific product for a given runtime without losing portability:
@@ -667,7 +727,8 @@ cloud-workload | saas | ot-ics`:
 - stated explicitly on a store, which may hold several:
   `siem: { category: siem, telemetry: [identity, endpoint], name: SIEM }`.
 
-A linter notes (info) when a query's target resolves to no plane — a warning
+A linter notes (info) when a query's target (other than an intelligence
+source) resolves to no plane — a warning
 under the `quality` profile — and warns when a stated plane is off-vocabulary. Planes feed data-requirement checks, run-result
 `telemetry_coverage` (§12) and sharing tags (PROFILES §3) without any
 profile-specific override.

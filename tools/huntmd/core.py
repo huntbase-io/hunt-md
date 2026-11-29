@@ -62,6 +62,8 @@ LANGUAGES: tuple[tuple[str, str, bool], ...] = (
     ("yara", "yara", False),
     ("yara-l", "yara-l", False),
     ("stix", "stix-pattern", True),
+    ("mispql", "other", True),  # MispQL (MISP project): SQL-like queries over a MISP instance; HUNT-EX has no value yet
+    ("storm", "other", True),  # Storm (Vertex Synapse): graph queries over a threat-intelligence store; no HUNT-EX value yet
     ("suricata", "suricata-snort", False),
     ("snort", "suricata-snort", False),
     ("shell", "shell", False),
@@ -192,6 +194,16 @@ def target_telemetry(target: dict[str, Any]) -> list[str]:
 
 def _is_data_source(target: dict[str, Any]) -> bool:
     return not (target.get("agent") or target.get("role") or target.get("individual"))
+
+
+#: Target categories that hold what is known about adversaries (events,
+#: indicators, galaxies) rather than telemetry about the estate (SPEC §6). They
+#: resolve to no telemetry plane by design, so the plane check skips them.
+INTEL_CATEGORIES = ("intel",)
+
+
+def is_intel_source(target: Any) -> bool:
+    return isinstance(target, dict) and str(target.get("category", "")).lower() in INTEL_CATEGORIES
 
 #: TLP:2.0 sharing levels, least to most restricted. Used by `--max-tlp` so a
 #: public repository can mechanically reject hunts that shouldn't leave the org.
@@ -1271,6 +1283,7 @@ def validate_markdown(
             issues.append(Issue("error", e.frm, f"edge → '{e.to}' targets an unknown step"))
 
     _decision_slugs = {s.slug for s in pb.steps if s.kind == "decision"}
+    filled_lists = set(list_producers(pb))
     targeted = {e.to for e in pb.edges}
     for s in pb.steps:
         if s.kind == "query" and not s.target:
@@ -1332,7 +1345,9 @@ def validate_markdown(
             if s.kind == "decision" and s.switch_cases:
                 issues.append(Issue("warn", s.slug, "switch: compiles to chained binary checkpoints on Huntbase"))
             for src in list(s.params.values()) + _runtime_vars(s):
-                if src.startswith("$"):
+                if src.startswith("$") and src[1:] in filled_lists:
+                    issues.append(Issue("warn", s.slug, f"runtime variable '{src}' fills list parameter '{src[1:]}' (SPEC §3.7) → on Huntbase it runs as that launch parameter (its snapshot or a refreshed value), not the step's rows"))
+                elif src.startswith("$"):
                     issues.append(Issue("warn", s.slug, f"runtime variable '{src}' → uses session/entity scoping on Huntbase (no named binding)"))
     if profile == "misp":
         from huntmd.misp import misp_issues  # noqa: PLC0415 - adapters import core, not vice versa
@@ -1614,11 +1629,40 @@ def _check_parameters(pb: Playbook) -> list[Issue]:
                     issues.append(Issue("warn", "", f"parameter '{name}': from: has no ref (collection id, event uuid, feed name or URL)"))
                 if src.get("observed") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(src["observed"])):
                     issues.append(Issue("warn", "", f"parameter '{name}': from.observed '{src['observed']}' is not an ISO date"))
+                if src.get("step") is not None:
+                    issues += _check_list_producer(pb, name, member, str(src["step"]))
         elif member in VOLATILE_INDICATOR_MEMBERS:
             issues.append(
                 Issue("warn", "", f"parameter '{name}' is a list of {member}s with no from: — these rot between campaigns; record where the list came from and when (SPEC §3.7)")
             )
     return issues
+
+
+def list_producers(pb: Playbook) -> dict[str, Step]:
+    """List parameters a query step fills at run time (SPEC §3.7): parameter
+    name → the step named by its `from.step` that writes `out=$<name>`."""
+    out: dict[str, Step] = {}
+    by_slug = {s.slug: s for s in pb.steps}
+    for name, spec in (pb.meta.get("parameters") or {}).items():
+        src = spec.get("from") if isinstance(spec, dict) else None
+        step = by_slug.get(str(src.get("step"))) if isinstance(src, dict) and src.get("step") else None
+        if step is not None and name in _out_vars(step):
+            out[name] = step
+    return out
+
+
+def _check_list_producer(pb: Playbook, name: str, member: str | None, slug: str) -> list[Issue]:
+    """`from.step` names the query step that fills a list parameter (SPEC §3.7)."""
+    step = next((s for s in pb.steps if s.slug == slug), None)
+    if member is None:
+        return [Issue("warn", "", f"parameter '{name}': from.step is for list[…] parameters — a scalar is not filled from a step's rows")]
+    if step is None:
+        return [Issue("warn", "", f"parameter '{name}': from.step '{slug}' is not a step in this hunt")]
+    if step.kind not in ("query", "collection"):
+        return [Issue("warn", "", f"parameter '{name}': from.step '{slug}' is a {step.kind} step — a list is filled by a query or collection")]
+    if name not in _out_vars(step):
+        return [Issue("warn", slug, f"fills parameter '{name}' (from.step) but has no out=${name} — add it so the dataflow is visible")]
+    return []
 
 
 def _check_agent_context(s: Step, slugs: set[str]) -> list[Issue]:
@@ -1902,7 +1946,7 @@ def _check_telemetry(pb: Playbook, profile: str = "huntbase") -> list[Issue]:
     unresolved = sorted(
         {s.target for s in pb.steps if s.kind in ("query", "collection") and s.target
          and isinstance(targets.get(s.target), dict) and _is_data_source(targets[s.target])
-         and not target_telemetry(targets[s.target])}
+         and not is_intel_source(targets[s.target]) and not target_telemetry(targets[s.target])}
     )
     for slug in unresolved:
         issues.append(

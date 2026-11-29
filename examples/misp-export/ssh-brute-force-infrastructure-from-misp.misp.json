@@ -1,0 +1,484 @@
+{
+  "Event": {
+    "uuid": "a82554c8-a3df-5081-9cf8-5b0d8604040e",
+    "info": "SSH brute-force infrastructure from your MISP",
+    "date": "2026-11-29",
+    "distribution": "2",
+    "threat_level_id": "1",
+    "analysis": "0",
+    "published": false,
+    "Tag": [
+      {
+        "name": "tlp:green"
+      },
+      {
+        "name": "hunt-ex:content=\"hypothesis\""
+      },
+      {
+        "name": "hunt-ex:content=\"query\""
+      },
+      {
+        "name": "hunt-ex:methodology=\"structured-hypothesis-driven\""
+      },
+      {
+        "name": "hunt-ex:trigger=\"ioc-sweep\""
+      },
+      {
+        "name": "hunt-ex:applicability=\"universal\""
+      },
+      {
+        "name": "hunt-ex:handoff=\"keep-as-periodic-hunt\""
+      },
+      {
+        "name": "hunt-ex:telemetry=\"endpoint\""
+      },
+      {
+        "name": "hunt-ex:query-language=\"other\""
+      },
+      {
+        "name": "hunt-ex:query-language=\"kusto\""
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Brute Force: Password Guessing - T1110.001\""
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Brute Force: Password Spraying - T1110.003\""
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Valid Accounts: Local Accounts - T1078.003\""
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Resource Hijacking - T1496\""
+      },
+      {
+        "name": "workflow:state=\"incomplete\""
+      }
+    ],
+    "Attribute": [
+      {
+        "uuid": "1a335b97-e169-5ff8-adb2-21c352d288d0",
+        "type": "attachment",
+        "category": "External analysis",
+        "value": "ssh-brute-force-infrastructure-from-your-misp.hunt.md",
+        "to_ids": false,
+        "disable_correlation": true,
+        "comment": "hunt.md source (exact; regenerate the objects from this, do not edit them)",
+        "data": "LS0tCnR5cGU6IGludmVzdGlnYXRpb24KbmFtZTogU1NIIGJydXRlLWZvcmNlIGluZnJhc3RydWN0dXJlIGZyb20geW91ciBNSVNQCmxhYmVsczoKICAtIGh1bnQKICAtIGF0dGFjay50MTExMC4wMDEgICAgIyBicnV0ZSBmb3JjZTogcGFzc3dvcmQgZ3Vlc3NpbmcKICAtIGF0dGFjay50MTExMC4wMDMgICAgIyBicnV0ZSBmb3JjZTogcGFzc3dvcmQgc3ByYXlpbmcKICAtIGF0dGFjay50MTA3OC4wMDMgICAgIyB2YWxpZCBhY2NvdW50czogbG9jYWwgYWNjb3VudHMKICAtIGF0dGFjay50MTQ5NiAgICAgICAgIyByZXNvdXJjZSBoaWphY2tpbmcgKHRoZSBjcnlwdG9taW5lciB0aGF0IGZvbGxvd3MpCnRscDogZ3JlZW4gICAgICAgICAgICAjIGdlbmVyaWMgbG9naWM7IHRoZSBpbmRpY2F0b3IgbGlzdCBpcyBwdWxsZWQgZnJvbSB5b3VyIG93biBNSVNQIGF0IHJ1biB0aW1lCnNldmVyaXR5OiBoaWdoCmNyZWF0ZWQ6IDIwMjYtMTEtMjkKaHlwb3RoZXNpczogPgogIEluZnJhc3RydWN0dXJlIHRoYXQgb3VyIE1JU1AgY29tbXVuaXR5IGhhcyByZWNlbnRseSB0YWdnZWQgYXMgU1NICiAgYnJ1dGUtZm9yY2Ugb3IgVGVhbVROVC1saW5rZWQgaGFzIHJlYWNoZWQgb3VyIGludGVybmV0LWZhY2luZyBMaW51eCBob3N0cywKICBhbmQgYXQgbGVhc3Qgb25lIGF0dGVtcHQgZW5kZWQgaW4gYSBzdWNjZXNzZnVsIGxvZ2luIHJhdGhlciB0aGFuIGEgc3RyaW5nIG9mCiAgZmFpbHVyZXMuCnJhdGlvbmFsZTogPgogIEJydXRlLWZvcmNlIHNvdXJjZXMgY2h1cm4gd2Vla2x5LCBzbyBhIGxpc3QgcGFzdGVkIGludG8gdGhlIHF1ZXJ5IGlzIHN0YWxlCiAgYmVmb3JlIHRoZSBodW50IGlzIHJldmlld2VkLiBQdWxsaW5nIHRoZSBsaXN0IGZyb20gTUlTUCBhdCBydW4gdGltZSBrZWVwcyBpdAogIGN1cnJlbnQgYW5kIHJlY29yZHMgd2hpY2ggZXZlbnRzIGVhY2ggYWRkcmVzcyBjYW1lIGZyb20uIEZhaWxlZCBhdHRlbXB0cyBhcmUKICBiYWNrZ3JvdW5kIG5vaXNlIG9uIGFueSBleHBvc2VkIHNzaGQ7IHRoZSBxdWVzdGlvbiB0aGF0IG1hdHRlcnMgaXMgd2hldGhlciBhCiAgbGlzdGVkIGFkZHJlc3MgZXZlciBnb3QgaW4uCmFuYWx5c2lzOiA+CiAgUHVsbCByZWNlbnQgdG9faWRzIElQIGF0dHJpYnV0ZXMgdGFnZ2VkIGZvciBicnV0ZSBmb3JjZSBvciBUZWFtVE5UIGZyb20gTUlTUAogIGFzIGEgdHlwZWQgbGlzdCwgc3dlZXAgc3NoZCBhdXRoZW50aWNhdGlvbiBsb2dzIGZvciB0aG9zZSBhZGRyZXNzZXMsIGFuZAogIHNwbGl0IHRoZSBoaXRzIGludG8gImF0dGVtcHRzIG9ubHkiIGFuZCAibG9nZ2VkIGluIi4gQSBsb2dpbiBmcm9tIGEgbGlzdGVkCiAgYWRkcmVzcyBpcyB0cmlhZ2VkIGJ5IGFuIGFnZW50IGFnYWluc3QgdGhlIGFjY291bnQsIHRoZSBob3N0IGFuZCB3aGF0CiAgaGFwcGVuZWQgbmV4dC4gV2hhdCBmYWxzaWZpZXMgdGhlIGh5cG90aGVzaXMgaXMgYSBjb21wbGV0ZSBzd2VlcCB3aXRoIG5vCiAgc3VjY2Vzc2Z1bCBsb2dpbiBmcm9tIGFueSBsaXN0ZWQgYWRkcmVzcy4KaHVudDogICAgICAgICAgICAgICAgICAgIyB3aHkgdGhpcyBodW50IGV4aXN0cyBhbmQgd2hhdCBoYXBwZW5zIGFmdGVyIChTUEVDIMKnMy4zKQogIHRyaWdnZXI6IGlvYy1zd2VlcAogIG1ldGhvZG9sb2d5OiBzdHJ1Y3R1cmVkLWh5cG90aGVzaXMtZHJpdmVuCiAgYXBwbGljYWJpbGl0eTogdW5pdmVyc2FsCiAgaGFuZG9mZjoga2VlcC1hcy1wZXJpb2RpYy1odW50CiAganVzdGlmaWNhdGlvbjogPgogICAgVGVhbVROVC1zdHlsZSBvcGVyYXRvcnMgdHVybiBvbmUgZ3Vlc3NlZCBTU0ggcGFzc3dvcmQgaW50byBhIGNyeXB0b21pbmVyCiAgICBhbmQgYSB3b3JtIHRoYXQgc2NhbnMgb253YXJkIGZyb20gb3VyIGFkZHJlc3Mgc3BhY2UuIEEgc3VjY2Vzc2Z1bCBsb2dpbgogICAgZnJvbSBrbm93biBicnV0ZS1mb3JjZSBpbmZyYXN0cnVjdHVyZSBpcyB0aGUgbW9tZW50IHRoYXQgaXMgc3RpbGwgY2hlYXAgdG8KICAgIHN0b3A7IHRoZSBjb21tdW5pdHkgaGFzIGFscmVhZHkgZG9uZSB0aGUgYXR0cmlidXRpb24sIHNvIG5vdCB1c2luZyBpdCBpcwogICAgdGhlIGV4cGVuc2l2ZSBvcHRpb24uCiAgYXNzZXRzOiBbaW50ZXJuZXQtZmFjaW5nIExpbnV4IGhvc3RzLCBjbG91ZCB3b3JrbG9hZHMgd2l0aCBzc2hkIGV4cG9zZWRdCnNjZW5hcmlvOiAgICAgICAgICAgICAgICMgdGhlIGNoYWluIHRoaXMgaHVudCB3YXMgd3JpdHRlbiBmcm9tIChTUEVDIMKnMy40KQogIHN1bW1hcnk6ID4KICAgIE1hc3MgU1NIIHNjYW5uaW5nIOKGkiBwYXNzd29yZCBndWVzc2luZyBvciBzcHJheWluZyBhZ2FpbnN0IGV4cG9zZWQgc3NoZCDihpIKICAgIGEgc3VjY2Vzc2Z1bCBsb2dpbiB3aXRoIGEgd2VhayBvciBkZWZhdWx0IGNyZWRlbnRpYWwg4oaSIG1pbmVyIGFuZAogICAgcHJvcGFnYXRpb24gdG9vbGluZyBkcm9wcGVkIG9uIHRoZSBob3N0LgogIHN0YWdlczoKICAgIC0gc2x1Zzogc3NoLWJydXRlLWZvcmNlCiAgICAgIG5hbWU6IFJlcGVhdGVkIGZhaWxlZCBTU0ggbG9naW5zIGZyb20gbGlzdGVkIGluZnJhc3RydWN0dXJlCiAgICAgIHRhY3RpYzogY3JlZGVudGlhbC1hY2Nlc3MKICAgICAgdGVjaG5pcXVlczogW1QxMTEwLjAwMSwgVDExMTAuMDAzXQogICAgICBvYnNlcnZhYmxlczogWyJzc2hkICdGYWlsZWQgcGFzc3dvcmQnIC8gJ0ludmFsaWQgdXNlcicgZnJvbSBhIGxpc3RlZCBhZGRyZXNzIl0KICAgIC0gc2x1Zzogc3VjY2Vzc2Z1bC1sb2dpbgogICAgICBuYW1lOiBBIGxpc3RlZCBhZGRyZXNzIGF1dGhlbnRpY2F0ZXMKICAgICAgdGFjdGljOiBpbml0aWFsLWFjY2VzcwogICAgICB0ZWNobmlxdWVzOiBbVDEwNzguMDAzXQogICAgICBvYnNlcnZhYmxlczogWyJzc2hkICdBY2NlcHRlZCBwYXNzd29yZCcgb3IgJ0FjY2VwdGVkIHB1YmxpY2tleScgZnJvbSBhIGxpc3RlZCBhZGRyZXNzIl0KICAgIC0gc2x1ZzogcG9zdC1sb2dpbi1wYXlsb2FkCiAgICAgIG5hbWU6IE1pbmVyIGFuZCBwcm9wYWdhdGlvbiB0b29saW5nIGRyb3BwZWQgYWZ0ZXIgbG9naW4KICAgICAgdGFjdGljOiBpbXBhY3QKICAgICAgdGVjaG5pcXVlczogW1QxNDk2LCBUMTEwNV0KY292ZXJhZ2U6CiAgLSBzdGFnZTogc3NoLWJydXRlLWZvcmNlCiAgICBzdGF0dXM6IGNvdmVyZWQKICAgIHN0ZXBzOiBbcHVsbC1icnV0ZS1mb3JjZS1pcHMsIHN3ZWVwLXNzaC1hdXRoXQogIC0gc3RhZ2U6IHN1Y2Nlc3NmdWwtbG9naW4KICAgIHN0YXR1czogY292ZXJlZAogICAgc3RlcHM6IFtzd2VlcC1zc2gtYXV0aCwgdHJpYWdlLWxvZ2luc10KICAtIHN0YWdlOiBwb3N0LWxvZ2luLXBheWxvYWQKICAgIHN0YXR1czogbm90X3Zpc2libGUKICAgIHJlYXNvbjogPgogICAgICBzc2hkIGxvZ3MgZW5kIGF0IHRoZSBsb2dpbi4gV2hhdCByYW4gYWZ0ZXJ3YXJkcyBuZWVkcyBwcm9jZXNzIHRlbGVtZXRyeQogICAgICBmcm9tIHRoZSBob3N0LCB3aGljaCB0aGlzIGh1bnQgZG9lcyBub3QgYXNzdW1lIGlzIGNvbGxlY3RlZC4KICAgIGJsaW5kX3Nwb3Q6IG5vLWhvc3QtcHJvY2Vzcy10ZWxlbWV0cnkKYmxpbmRfc3BvdHM6ICAgICAgICAgICAgIyB3aGF0IGVhY2ggZGVhZCBlbmQgY29zdHMgKFNQRUMgwqczLjUpCiAgLSBpZDogbm8taG9zdC1wcm9jZXNzLXRlbGVtZXRyeQogICAgc3RhZ2U6IHBvc3QtbG9naW4tcGF5bG9hZAogICAgcmVxdWlyZXM6ICJwcm9jZXNzIGV4ZWN1dGlvbiB0ZWxlbWV0cnkgKEVEUiwgYXVkaXRkIG9yIG9zcXVlcnkpIGZyb20gdGhlIGludGVybmV0LWZhY2luZyBMaW51eCBob3N0cyIKICAgIHF1ZXN0aW9uOiAid2hldGhlciBhIGxvZ2luIGZyb20gbGlzdGVkIGluZnJhc3RydWN0dXJlIHdhcyBmb2xsb3dlZCBieSBhIG1pbmVyLCBhIHNjYW5uZXIgb3IgYSBuZXcgcGVyc2lzdGVuY2UgbWVjaGFuaXNtIgogICAgcmlzazogPgogICAgICBXaXRob3V0IGl0IGEgc3VjY2Vzc2Z1bCBsb2dpbiBjYW4gb25seSBiZSBlc2NhbGF0ZWQsIG5ldmVyIGNsZWFyZWQ6IHRoZQogICAgICBodW50IGNhbm5vdCB0ZWxsIGFuIGFkbWluIG9uIGEgc2hhcmVkIFZQTiBleGl0IGZyb20gYW4gb3BlcmF0b3Igd2hvCiAgICAgIGRyb3BwZWQgYSBtaW5lciBhbmQgbW92ZWQgb24uCiAgICBvd25lcjogbGludXgtcGxhdGZvcm0KcmVmZXJlbmNlczoKICAtIG5hbWU6IE1pc3BRTCDigJQgU1FMLWxpa2UgcXVlcmllcyBmb3IgTUlTUCAoTUlTUCBwcm9qZWN0KQogICAgdXJsOiBodHRwczovL2dpdGh1Yi5jb20vTUlTUC9NaXNwUUwKICAtIG5hbWU6IE1JVFJFIEFUVCZDSyBHMDEzOSDigJQgVGVhbVROVAogICAgdXJsOiBodHRwczovL2F0dGFjay5taXRyZS5vcmcvZ3JvdXBzL0cwMTM5LwogIC0gbmFtZTogIk1JVFJFIEFUVCZDSyBUMTExMC4wMDEg4oCUIEJydXRlIEZvcmNlOiBQYXNzd29yZCBHdWVzc2luZyIKICAgIHVybDogaHR0cHM6Ly9hdHRhY2subWl0cmUub3JnL3RlY2huaXF1ZXMvVDExMTAvMDAxLwogIC0gbmFtZTogIk1JVFJFIEFUVCZDSyBUMTExMC4wMDMg4oCUIEJydXRlIEZvcmNlOiBQYXNzd29yZCBTcHJheWluZyIKICAgIHVybDogaHR0cHM6Ly9hdHRhY2subWl0cmUub3JnL3RlY2huaXF1ZXMvVDExMTAvMDAzLwogIC0gbmFtZTogIk1JVFJFIEFUVCZDSyBUMTA3OC4wMDMg4oCUIFZhbGlkIEFjY291bnRzOiBMb2NhbCBBY2NvdW50cyIKICAgIHVybDogaHR0cHM6Ly9hdHRhY2subWl0cmUub3JnL3RlY2huaXF1ZXMvVDEwNzgvMDAzLwogIC0gbmFtZTogTUlUUkUgQVRUJkNLIFQxNDk2IOKAlCBSZXNvdXJjZSBIaWphY2tpbmcKICAgIHVybDogaHR0cHM6Ly9hdHRhY2subWl0cmUub3JnL3RlY2huaXF1ZXMvVDE0OTYvCnBhcmFtZXRlcnM6CiAgbG9va2JhY2s6ICAgICB7IHR5cGU6IGR1cmF0aW9uLCBkZWZhdWx0OiAiMTRkIiwgZGVzY3JpcHRpb246ICJob3cgZmFyIGJhY2sgdG8gc3dlZXAgdGhlIGF1dGhlbnRpY2F0aW9uIGxvZ3MiIH0KICBpbnRlbF93aW5kb3c6IHsgdHlwZTogZHVyYXRpb24sIGRlZmF1bHQ6ICIzMGQiLCBkZXNjcmlwdGlvbjogImhvdyByZWNlbnQgYSBNSVNQIGF0dHJpYnV0ZSBtdXN0IGJlIHRvIGNvdW50IiB9CiAgYnJ1dGVfZm9yY2VfaXBzOiAgICAgICAgICAgICAgIyBTUEVDIMKnMy43OiBhIHR5cGVkIGxpc3QgdGhhdCBhIHF1ZXJ5IHN0ZXAgZmlsbHMgYXQgcnVuIHRpbWUKICAgIHR5cGU6IGxpc3RbaXBdCiAgICBkZXNjcmlwdGlvbjogPgogICAgICBBZGRyZXNzZXMgdGFnZ2VkIGZvciBTU0ggYnJ1dGUgZm9yY2Ugb3IgVGVhbVROVC4gcHVsbC1icnV0ZS1mb3JjZS1pcHMKICAgICAgcmVmcmVzaGVzIGl0IG9uIGV2ZXJ5IHJ1bjsgdGhlIGRlZmF1bHQgaXMgdGhlIGxhc3Qgc25hcHNob3QsIHVzZWQgb25seQogICAgICB3aGVuIE1JU1AgY2Fubm90IGJlIHJlYWNoZWQuCiAgICBkZWZhdWx0OiBbIjIwMy4wLjExMy4xNyIsICIxOTguNTEuMTAwLjQyIiwgIjE5Mi4wLjIuMjAxIl0gICAjIGRvY3VtZW50YXRpb24gYWRkcmVzc2VzIHN0YW5kIGluIGZvciB0aGUgc25hcHNob3QKICAgIGZyb206CiAgICAgIGtpbmQ6IG1pc3AtZXZlbnQKICAgICAgc3RlcDogcHVsbC1icnV0ZS1mb3JjZS1pcHMgICAjIHRoZSBxdWVyeSB0aGF0IGZpbGxzIHRoaXMgbGlzdCAob3V0PSRicnV0ZV9mb3JjZV9pcHMpCiAgICAgIHJlZjogWyIxNDMyIiwgIjE1MTciXSAgICAgICAgIyB0aGUgTUlTUCBldmVudHMgdGhlIHNuYXBzaG90J3MgbWVtYmVycyBjYW1lIGZyb20KICAgICAgb2JzZXJ2ZWQ6IDIwMjYtMTEtMjkKdGFyZ2V0czoKICAjIE1JU1AgaXMgYW4gaW50ZWxsaWdlbmNlIHNvdXJjZTogaXQgc2F5cyB3aGF0IGlzIGtub3duIGFib3V0IGFkdmVyc2FyaWVzLAogICMgbm90IHdoYXQgaGFwcGVuZWQgb24gb3VyIGVzdGF0ZSwgc28gaXQgcmVzb2x2ZXMgdG8gbm8gdGVsZW1ldHJ5IHBsYW5lIChTUEVDIMKnNikuCiAgbWlzcDogICB7IGNhdGVnb3J5OiBpbnRlbCwgICAgbmFtZTogTUlTUCwgaHVudGJhc2U6IHsgcHJvZHVjdDogbWlzcC1mZWVkIH0gfQogIHNpZW06ICAgeyBjYXRlZ29yeTogc2llbSwgICAgIG5hbWU6IFNJRU0sIHRlbGVtZXRyeTogW2VuZHBvaW50XSwgaHVudGJhc2U6IHsgcHJvZHVjdDogYXp1cmVfbG9nX2FuYWx5dGljcyB9IH0KICBlZHI6ICAgIHsgY2F0ZWdvcnk6IGVuZHBvaW50LCBuYW1lOiBFRFIgfQogIGh1bnRlcjogeyBhZ2VudDogdHJ1ZSwgICAgICAgIG5hbWU6IEh1bnQgYWdlbnQgfQogIHRpZXIyOiAgeyByb2xlOiBhbmFseXN0LCAgICAgIG5hbWU6IFRpZXItMiBhbmFseXN0IH0KLS0tCgojIFNTSCBicnV0ZS1mb3JjZSBpbmZyYXN0cnVjdHVyZSBmcm9tIHlvdXIgTUlTUAoKVHVybnMgd2hhdCB5b3VyIE1JU1AgY29tbXVuaXR5IGFscmVhZHkga25vd3MgYWJvdXQgU1NIIGJydXRlLWZvcmNlCmluZnJhc3RydWN0dXJlIGludG8gYSBodW50IG92ZXIgeW91ciBvd24gYXV0aGVudGljYXRpb24gbG9ncy4gQSBNaXNwUUwgcXVlcnkKcHVsbHMgdGhlIGN1cnJlbnQgbGlzdCBvZiB0YWdnZWQgYWRkcmVzc2VzLCB3aXRoIHRoZSBldmVudHMgdGhleSBjYW1lIGZyb207IGEKU0lFTSBxdWVyeSBzd2VlcHMgc3NoZCBsb2dzIGZvciB0aGVtOyBvbmx5IGEgc3VjY2Vzc2Z1bCBsb2dpbiBnb2VzIG9uIHRvCnRyaWFnZSwgYW5kIGNvbnRhaW5tZW50IGlzIGdhdGVkIGJlaGluZCBhcHByb3ZhbC4KCiMjIHB1bGwtYnJ1dGUtZm9yY2UtaXBzCmBgYG1pc3BxbCB0YXJnZXQ9bWlzcCBwYXJhbXM9KHdpbmRvdz1pbnRlbF93aW5kb3cpIG91dD0kYnJ1dGVfZm9yY2VfaXBzIHByb3ZlbmFuY2U9ZXZlbnRfaWQgcm9sZT1zY29waW5nCn5+fnlhbWwKc291cmNlOiBhdHRyaWJ1dGVzCnJlYWRzOiBbdmFsdWUsIGV2ZW50X2lkLCB0eXBlLCBUYWcsIHRvX2lkcywgdGltZXN0YW1wXQpleHBlY3RlZDogPgogIE9uZSByb3cgcGVyIElQIGF0dHJpYnV0ZSwgZmlyc3QgY29sdW1uIHRoZSBhZGRyZXNzIGFuZCBzZWNvbmQgdGhlIE1JU1AgZXZlbnQKICBpdCBiZWxvbmdzIHRvLiBUZW5zIHRvIGEgZmV3IGh1bmRyZWQgcm93cyBpcyBub3JtYWwgZm9yIGEgMzAtZGF5IHdpbmRvdy4Kfn5+ClNFTEVDVCB2YWx1ZSwgZXZlbnRfaWQKRlJPTSBhdHRyaWJ1dGVzCldIRVJFIHR5cGUgSU4gKCdpcC1zcmMnLCAnaXAtZHN0JykKICBBTkQgdGFncyBJTiAoJ21pc3AtZ2FsYXh5OnRocmVhdC1hY3Rvcj0iVGVhbVROVCInLCAnY2lyY2w6aW5jaWRlbnQtY2xhc3NpZmljYXRpb249ImJydXRlLWZvcmNlIicpCiAgQU5EIHRvX2lkcyA9IDEKICBBTkQgdGltZXN0YW1wID49ICd7e3dpbmRvd319JwpgYGAKCiMjIHN3ZWVwLXNzaC1hdXRoCmBgYGtxbCB0YXJnZXQ9c2llbSBwYXJhbXM9KGRheXM9bG9va2JhY2ssIGlwcz0kYnJ1dGVfZm9yY2VfaXBzKSByb2xlPWRldGVjdGlvbi1jYW5kaWRhdGUKfn5+eWFtbApzb3VyY2U6IFN5c2xvZwpyZWFkczogW1RpbWVHZW5lcmF0ZWQsIEZhY2lsaXR5LCBQcm9jZXNzTmFtZSwgU3lzbG9nTWVzc2FnZSwgQ29tcHV0ZXJdCmV4cGVjdGVkOiA+CiAgRmFpbGVkIGF0dGVtcHRzIGZyb20gc29tZSBsaXN0ZWQgYWRkcmVzc2VzIGFyZSBsaWtlbHkgb24gYW55IGV4cG9zZWQgaG9zdC4KICBBIHJvdyB3aXRoIHN1Y2Nlc3NlcyA+IDAgaXMgdGhlIHNpZ25hbC4Kc2lsZW5jZTogbm90X2V2aWRlbmNlX29mX2Fic2VuY2UgICAjIGhvc3RzIHRoYXQgZG8gbm90IGZvcndhcmQgYXV0aCBsb2dzIGFyZSBub3Qgc3dlcHQKfn5+ClN5c2xvZwp8IHdoZXJlIFRpbWVHZW5lcmF0ZWQgPiBhZ28oe3tkYXlzfX0pCnwgd2hlcmUgRmFjaWxpdHkgaW4gKCJhdXRoIiwgImF1dGhwcml2IikgYW5kIFByb2Nlc3NOYW1lID09ICJzc2hkIgp8IGV4dGVuZCBTcmNJUCA9IGV4dHJhY3QoQCJmcm9tICgoPzpcZHsxLDN9XC4pezN9XGR7MSwzfSkiLCAxLCBTeXNsb2dNZXNzYWdlKQp8IHdoZXJlIFNyY0lQIGluIChzcGxpdCgie3tpcHN9fSIsICIsIikpCnwgZXh0ZW5kIE91dGNvbWUgPSBjYXNlKFN5c2xvZ01lc3NhZ2Ugc3RhcnRzd2l0aCAiQWNjZXB0ZWQiLCAic3VjY2VzcyIsCiAgICAgICAgICAgICAgICAgICAgICAgIFN5c2xvZ01lc3NhZ2UgaGFzX2FueSAoIkZhaWxlZCBwYXNzd29yZCIsICJJbnZhbGlkIHVzZXIiLCAiYXV0aGVudGljYXRpb24gZmFpbHVyZSIpLCAiZmFpbHVyZSIsCiAgICAgICAgICAgICAgICAgICAgICAgICJvdGhlciIpLAogICAgICAgICBVc2VyID0gZXh0cmFjdChAImZvciAoPzppbnZhbGlkIHVzZXIgKT8oXFMrKSBmcm9tIiwgMSwgU3lzbG9nTWVzc2FnZSkKfCBzdW1tYXJpemUgZmFpbHVyZXMgPSBjb3VudGlmKE91dGNvbWUgPT0gImZhaWx1cmUiKSwgc3VjY2Vzc2VzID0gY291bnRpZihPdXRjb21lID09ICJzdWNjZXNzIiksCiAgICAgICAgICAgIHVzZXJzID0gbWFrZV9zZXQoVXNlciwgMjApLCBmaXJzdF9zZWVuID0gbWluKFRpbWVHZW5lcmF0ZWQpLCBsYXN0X3NlZW4gPSBtYXgoVGltZUdlbmVyYXRlZCkKICAgIGJ5IFNyY0lQLCBDb21wdXRlcgpgYGAKCiMjIGFueS1zdWNjZXNzZnVsLWxvZ2lucwppZjogYHN3ZWVwLXNzaC1hdXRoLnN1Y2Nlc3NlcyA+IDBgCnRoZW46IOKGkiB0cmlhZ2UtbG9naW5zCmVsc2U6IOKGkiByZXZpZXctYXR0ZW1wdHMKCiMjIHRyaWFnZS1sb2dpbnMKYGBgYWdlbnQgdGFyZ2V0PWh1bnRlcgpvYmplY3RpdmU6ID4KICBGb3IgZWFjaCBob3N0IHdoZXJlIGEgbGlzdGVkIGFkZHJlc3MgbG9nZ2VkIGluLCB3b3JrIG91dCB3aGV0aGVyIHRoaXMgaXMgYW4KICBvcGVyYXRvciBvciBhIGxlZ2l0aW1hdGUgdXNlciB3aG8gaGFwcGVucyB0byBzaGFyZSB0aGUgYWRkcmVzcyAoYSBWUE4gZXhpdCwKICBhIGNsb3VkIE5BVCwgYSBzY2FubmVyIHdlIHJ1biBvdXJzZWx2ZXMpLiBVc2UgdGhlIGFjY291bnQsIHRoZSBrZXkgb3IKICBwYXNzd29yZCBtZXRob2QsIHRoZSB0aW1lIGFnYWluc3QgdGhlIGZhaWx1cmUgYnVyc3QsIGFuZCB0aGUgTUlTUCBldmVudHMgdGhlCiAgYWRkcmVzcyBjYW1lIGZyb20uIEZsYWcgZWFjaCBsb2dpbiBhcyBsaWtlbHktb3BlcmF0b3IsIGxpa2VseS1iZW5pZ24gb3IKICB1bmtub3duLCB3aXRoIHRoZSBldmlkZW5jZS4KY29udGV4dDogW3N3ZWVwLXNzaC1hdXRoLCBwdWxsLWJydXRlLWZvcmNlLWlwc10KdG9vbHM6IFtzaWVtLCBtaXNwXQpzdWNjZXNzX2NyaXRlcmlhOiA+CiAgRXZlcnkgc3VjY2Vzc2Z1bCBsb2dpbiBpcyByYXRlZCwgZWFjaCByYXRpbmcgY2l0ZXMgdGhlIHN3ZWVwIHJvdyBhbmQgdGhlIE1JU1AKICBldmVudCBpZCBiZWhpbmQgdGhlIGFkZHJlc3MuCm1heF9pdGVyYXRpb25zOiA2CmBgYAoKIyMgb3BlcmF0b3ItZ290LWluCmlmfjogImF0IGxlYXN0IG9uZSBzdWNjZXNzZnVsIGxvZ2luIGZyb20gbGlzdGVkIGluZnJhc3RydWN0dXJlIGlzIG1vcmUgbGlrZWx5IGFuIG9wZXJhdG9yIHRoYW4gYSBsZWdpdGltYXRlIHVzZXIgc2hhcmluZyB0aGUgYWRkcmVzcyIgKGNvbmZpZGVuY2U6IGhpZ2gsIGp1ZGdlPWh1bnRlcikKdGhlbjog4oaSIGNvbnRhaW4KaW5kZXRlcm1pbmF0ZTog4oaSIG1hbnVhbC1yZXZpZXcKdW5hdmFpbGFibGU6IOKGkiBtYW51YWwtcmV2aWV3IChibGluZF9zcG90OiBuby1ob3N0LXByb2Nlc3MtdGVsZW1ldHJ5KSAgICMgZXNjYWxhdGUsIG5ldmVyIGNsb3NlCmVsc2U6IOKGkiBjbG9zZS13aXRoLW5vdGVzCgojIyBjb250YWluCmBgYGFjdGlvbiB0YXJnZXQ9ZWRyCn5+fnlhbWwKYXBwcm92YWw6IHJlcXVpcmVkCnRyYWNrOiBjb250YWlubWVudAp+fn4KRm9yIGVhY2ggaG9zdCB3aXRoIGEgbGlrZWx5LW9wZXJhdG9yIGxvZ2luOiBpc29sYXRlIHRoZSBob3N0LCBsb2NrIHRoZSBhY2NvdW50CnRoYXQgd2FzIHVzZWQsIGFuZCByb3RhdGUgaXRzIGNyZWRlbnRpYWxzIGFuZCBhdXRob3Jpc2VkIGtleXMuCmBgYArihpIgbWFudWFsLXJldmlldwoKIyMgbWFudWFsLXJldmlldwpgYGBtYW51YWwgdGFyZ2V0PXRpZXIyClJldmlldyBlYWNoIGZsYWdnZWQgbG9naW4gd2l0aCB0aGUgaG9zdCBvd25lci4gQ2hlY2sgd2hhdCByYW4gYWZ0ZXIgdGhlIGxvZ2luCihzaGVsbCBoaXN0b3J5LCBuZXcgY3JvbiBlbnRyaWVzLCBuZXcgdXNlcnMsIHVuZXhwZWN0ZWQgb3V0Ym91bmQgY29ubmVjdGlvbnMpCmFuZCByZWNvcmQgd2hldGhlciB0aGUgaG9zdCBuZWVkcyByZWJ1aWxkaW5nLiBSZXBvcnQgYW55IGFkZHJlc3MgdGhhdCB0dXJuZWQKb3V0IHRvIGJlIHNoYXJlZCBpbmZyYXN0cnVjdHVyZSBiYWNrIHRvIHRoZSBNSVNQIGV2ZW50IGFzIGEgZmFsc2UgcG9zaXRpdmUuCmBgYArihpIgZW5kCgojIyByZXZpZXctYXR0ZW1wdHMKYGBgbWFudWFsIHRhcmdldD10aWVyMgpObyBsaXN0ZWQgYWRkcmVzcyBsb2dnZWQgaW4gZHVyaW5nIHRoZSB3aW5kb3cuIFJlY29yZCB3aGljaCBob3N0cyBzYXcKYXR0ZW1wdHMgYW5kIGhvdyBtYW55LCBzbyBleHBvc3VyZSBjYW4gYmUgcmV2aWV3ZWQgd2l0aCB0aGUgb3duZXJzLCBhbmQgbm90ZQphbnkgaG9zdCB0aGF0IHdhcyBleHBlY3RlZCBpbiB0aGUgc3dlZXAgYnV0IHNlbnQgbm8gYXV0aCBsb2dzLgpgYGAK4oaSIGVuZAoKIyMgY2xvc2Utd2l0aC1ub3RlcwpgYGBtYW51YWwgdGFyZ2V0PXRpZXIyClJlY29yZCB3aHkgZWFjaCBsb2dpbiB3YXMganVkZ2VkIGxlZ2l0aW1hdGUsIGFuZCBhZGQgYSBzaWdodGluZyBvciBhIGZhbHNlCnBvc2l0aXZlIG5vdGUgdG8gdGhlIE1JU1AgZXZlbnQgc28gdGhlIG5leHQgcnVuLCBoZXJlIG9yIGF0IGEgcGVlciwgc3RhcnRzCmZyb20gYmV0dGVyIGludGVsbGlnZW5jZS4KYGBgCuKGkiBlbmQK"
+      },
+      {
+        "uuid": "65f97418-aeaa-5be9-abee-2873634565a2",
+        "type": "link",
+        "category": "External analysis",
+        "value": "https://github.com/MISP/MispQL",
+        "to_ids": false,
+        "disable_correlation": true,
+        "comment": "MispQL — SQL-like queries for MISP (MISP project)"
+      },
+      {
+        "uuid": "a5b806ce-2de8-59e0-a1dc-93910ac9dda1",
+        "type": "link",
+        "category": "External analysis",
+        "value": "https://attack.mitre.org/groups/G0139/",
+        "to_ids": false,
+        "disable_correlation": true,
+        "comment": "MITRE ATT&CK G0139 — TeamTNT"
+      },
+      {
+        "uuid": "af8949ac-4c3a-5c3c-8c14-f147be05a460",
+        "type": "link",
+        "category": "External analysis",
+        "value": "https://attack.mitre.org/techniques/T1110/001/",
+        "to_ids": false,
+        "disable_correlation": true,
+        "comment": "MITRE ATT&CK T1110.001 — Brute Force: Password Guessing"
+      },
+      {
+        "uuid": "9c221373-e30d-5d70-a49a-c1295bd5b52d",
+        "type": "link",
+        "category": "External analysis",
+        "value": "https://attack.mitre.org/techniques/T1110/003/",
+        "to_ids": false,
+        "disable_correlation": true,
+        "comment": "MITRE ATT&CK T1110.003 — Brute Force: Password Spraying"
+      },
+      {
+        "uuid": "f4d32b80-1d39-579b-b7dc-7c5c614e7b72",
+        "type": "link",
+        "category": "External analysis",
+        "value": "https://attack.mitre.org/techniques/T1078/003/",
+        "to_ids": false,
+        "disable_correlation": true,
+        "comment": "MITRE ATT&CK T1078.003 — Valid Accounts: Local Accounts"
+      },
+      {
+        "uuid": "d6f85bb5-2766-5f93-91c7-f7d88969688f",
+        "type": "link",
+        "category": "External analysis",
+        "value": "https://attack.mitre.org/techniques/T1496/",
+        "to_ids": false,
+        "disable_correlation": true,
+        "comment": "MITRE ATT&CK T1496 — Resource Hijacking"
+      }
+    ],
+    "Object": [
+      {
+        "uuid": "7d358b2c-b676-594d-9756-89b8bdf57e47",
+        "name": "threat-hunt-context",
+        "meta-category": "threat-hunting",
+        "description": "Metadata describing the purpose, methodology, and resourcing of a threat hunt. One instance per MISP event; corresponds to the Purpose and Equip sections of the hunt report.",
+        "template_uuid": "6dec94ff-b74b-4cab-ad38-3d3c8308bdb3",
+        "template_version": "1",
+        "comment": "",
+        "Attribute": [
+          {
+            "uuid": "845e16cf-531a-5610-8b39-64a9ef88421e",
+            "object_relation": "hunt-title",
+            "type": "text",
+            "category": "Other",
+            "value": "SSH brute-force infrastructure from your MISP",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "7d26f64f-8fb8-5573-b194-74c275874491",
+            "object_relation": "purpose",
+            "type": "text",
+            "category": "Other",
+            "value": "Turns what your MISP community already knows about SSH brute-force\ninfrastructure into a hunt over your own authentication logs. A MispQL query\npulls the current list of tagged addresses, with the events they came from; a\nSIEM query sweeps sshd logs for them; only a successful login goes on to\ntriage, and containment is gated behind approval.",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "75b5181a-b628-5ca9-ba6f-2e496624f564",
+            "object_relation": "methodology",
+            "type": "text",
+            "category": "Other",
+            "value": "structured-hypothesis-driven",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "e10eb075-56be-5a10-830d-6c39e14b8013",
+            "object_relation": "status",
+            "type": "text",
+            "category": "Other",
+            "value": "Planned",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "39bec0e2-d948-5a3b-8c66-b1e9e427ac57",
+            "object_relation": "data-source",
+            "type": "text",
+            "category": "Other",
+            "value": "MISP",
+            "to_ids": false,
+            "disable_correlation": true,
+            "comment": "target: misp (category: intel)"
+          },
+          {
+            "uuid": "a41c3bb1-da01-5a16-9901-6395d001264a",
+            "object_relation": "data-source",
+            "type": "text",
+            "category": "Other",
+            "value": "SIEM",
+            "to_ids": false,
+            "disable_correlation": true,
+            "comment": "target: siem (category: siem)"
+          },
+          {
+            "uuid": "5073e71b-d6fc-571c-a89b-4d73f8c0ac57",
+            "object_relation": "data-source",
+            "type": "text",
+            "category": "Other",
+            "value": "EDR",
+            "to_ids": false,
+            "disable_correlation": true,
+            "comment": "target: edr (category: endpoint)"
+          },
+          {
+            "uuid": "32dd41d7-a105-5a97-9109-60173e4d041b",
+            "object_relation": "tool",
+            "type": "text",
+            "category": "Other",
+            "value": "misp-feed",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "c0e552a1-3505-5caa-9f2b-516eb737220e",
+            "object_relation": "tool",
+            "type": "text",
+            "category": "Other",
+            "value": "azure_log_analytics",
+            "to_ids": false,
+            "disable_correlation": true
+          }
+        ],
+        "ObjectReference": []
+      },
+      {
+        "uuid": "82427e9c-a893-5143-bee9-f434ba671684",
+        "name": "threat-hunt-hypothesis",
+        "meta-category": "threat-hunting",
+        "description": "A single testable hypothesis from the Scope and Execute sections of a hunt: its scoping decision, targeted ATT&CK technique(s), and analytic reasoning. One instance per hypothesis.",
+        "template_uuid": "4136cd18-3edd-49fb-90ba-24cbacacc662",
+        "template_version": "1",
+        "comment": "",
+        "Attribute": [
+          {
+            "uuid": "2ed0ca79-0dd7-5163-9c3d-85d83ed0480f",
+            "object_relation": "hypothesis-id",
+            "type": "text",
+            "category": "Other",
+            "value": "H1",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "eff02761-9ae9-5d38-9f64-9be0acde3f55",
+            "object_relation": "hypothesis",
+            "type": "text",
+            "category": "Other",
+            "value": "Infrastructure that our MISP community has recently tagged as SSH brute-force or TeamTNT-linked has reached our internet-facing Linux hosts, and at least one attempt ended in a successful login rather than a string of failures.",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "6f9ba365-0d90-5ff1-b27d-80bf253b840f",
+            "object_relation": "scope",
+            "type": "text",
+            "category": "Other",
+            "value": "In-Scope",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "af3f83b0-58db-5498-86ba-fd8480d99cf6",
+            "object_relation": "attack-id",
+            "type": "text",
+            "category": "Other",
+            "value": "T1110.001",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "41913f08-755d-5f3d-b66a-163a57faf0cc",
+            "object_relation": "attack-id",
+            "type": "text",
+            "category": "Other",
+            "value": "T1110.003",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "4c5c19d8-7462-597e-8995-a1cc9da1a322",
+            "object_relation": "attack-id",
+            "type": "text",
+            "category": "Other",
+            "value": "T1078.003",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "bd621ff3-2539-528a-b47b-ace869b74723",
+            "object_relation": "attack-id",
+            "type": "text",
+            "category": "Other",
+            "value": "T1496",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "857efc75-a6ea-56f3-a9d3-1c8e1fd558a7",
+            "object_relation": "analysis",
+            "type": "text",
+            "category": "Other",
+            "value": "Pull recent to_ids IP attributes tagged for brute force or TeamTNT from MISP as a typed list, sweep sshd authentication logs for those addresses, and split the hits into \"attempts only\" and \"logged in\". A login from a listed address is triaged by an agent against the account, the host and what happened next. What falsifies the hypothesis is a complete sweep with no successful login from any listed address.",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "1a6775d2-8777-530d-9217-67b2f656ab41",
+            "object_relation": "rationale",
+            "type": "text",
+            "category": "Other",
+            "value": "Brute-force sources churn weekly, so a list pasted into the query is stale before the hunt is reviewed. Pulling the list from MISP at run time keeps it current and records which events each address came from. Failed attempts are background noise on any exposed sshd; the question that matters is whether a listed address ever got in.",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "5b4ef063-e445-5d0d-b43d-053f514811e6",
+            "object_relation": "status",
+            "type": "text",
+            "category": "Other",
+            "value": "Not Started",
+            "to_ids": false,
+            "disable_correlation": true
+          }
+        ],
+        "ObjectReference": [
+          {
+            "uuid": "ebd98b18-56cd-565a-a80f-4a010fb0a765",
+            "object_uuid": "82427e9c-a893-5143-bee9-f434ba671684",
+            "referenced_uuid": "7d358b2c-b676-594d-9756-89b8bdf57e47",
+            "relationship_type": "part-of",
+            "comment": ""
+          }
+        ]
+      },
+      {
+        "uuid": "ac4f8265-4b44-5613-a6b5-ea9ddde1049f",
+        "name": "threat-hunt-query",
+        "meta-category": "threat-hunting",
+        "description": "A platform-native hunting query used to test a hypothesis. Use this object for SPL, KQL, EQL, and similar query languages. When the detection logic is portable, prefer the standard MISP sigma or yara object instead and link it to the hypothesis with a 'tests' Object Reference.",
+        "template_uuid": "0fc943ec-c8fd-4311-b748-249bdef0f7d8",
+        "template_version": "1",
+        "comment": "hunt.md step `pull-brute-force-ips`",
+        "Attribute": [
+          {
+            "uuid": "39ab3928-e648-59de-b989-0a9c796e7d0f",
+            "object_relation": "hypothesis-id",
+            "type": "text",
+            "category": "Other",
+            "value": "H1",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "759c1751-f1aa-58a7-bda3-c2687e798da1",
+            "object_relation": "query",
+            "type": "text",
+            "category": "Other",
+            "value": "SELECT value, event_id\nFROM attributes\nWHERE type IN ('ip-src', 'ip-dst')\n  AND tags IN ('misp-galaxy:threat-actor=\"TeamTNT\"', 'circl:incident-classification=\"brute-force\"')\n  AND to_ids = 1\n  AND timestamp >= '{{window}}'",
+            "to_ids": false,
+            "disable_correlation": true,
+            "comment": "hunt.md step: pull-brute-force-ips"
+          },
+          {
+            "uuid": "00588da5-0d96-5535-adde-7780e513a27e",
+            "object_relation": "query-language",
+            "type": "text",
+            "category": "Other",
+            "value": "MispQL",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "7bbd5a26-0a05-5565-8153-aff2acbbd5a2",
+            "object_relation": "data-source",
+            "type": "text",
+            "category": "Other",
+            "value": "MISP",
+            "to_ids": false,
+            "disable_correlation": true,
+            "comment": "target: misp"
+          },
+          {
+            "uuid": "e36713b0-cd2c-5559-85e8-b357943bbefd",
+            "object_relation": "platform",
+            "type": "text",
+            "category": "Other",
+            "value": "misp-feed",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "d1cf1090-8324-529e-9fde-b1b7ec4a9e43",
+            "object_relation": "comment",
+            "type": "comment",
+            "category": "Other",
+            "value": "role: scoping\nparameters: {{window}} ← intel_window\nfills: brute_force_ips (list[ip], from: misp-event); provenance column: event_id",
+            "to_ids": false,
+            "disable_correlation": true
+          }
+        ],
+        "ObjectReference": [
+          {
+            "uuid": "f6e5985a-a1e2-576b-9366-b018a78e3429",
+            "object_uuid": "ac4f8265-4b44-5613-a6b5-ea9ddde1049f",
+            "referenced_uuid": "82427e9c-a893-5143-bee9-f434ba671684",
+            "relationship_type": "tests",
+            "comment": "query tests hypothesis H1"
+          }
+        ]
+      },
+      {
+        "uuid": "074ec03d-f9f6-592f-b57d-e1236e7bbcdb",
+        "name": "threat-hunt-query",
+        "meta-category": "threat-hunting",
+        "description": "A platform-native hunting query used to test a hypothesis. Use this object for SPL, KQL, EQL, and similar query languages. When the detection logic is portable, prefer the standard MISP sigma or yara object instead and link it to the hypothesis with a 'tests' Object Reference.",
+        "template_uuid": "0fc943ec-c8fd-4311-b748-249bdef0f7d8",
+        "template_version": "1",
+        "comment": "hunt.md step `sweep-ssh-auth`",
+        "Attribute": [
+          {
+            "uuid": "73da45f1-8638-5af6-b67d-84a19e19ee41",
+            "object_relation": "hypothesis-id",
+            "type": "text",
+            "category": "Other",
+            "value": "H1",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "5310c9fa-1681-5b42-9ec8-ea0d43fa17d3",
+            "object_relation": "query",
+            "type": "text",
+            "category": "Other",
+            "value": "Syslog\n| where TimeGenerated > ago({{days}})\n| where Facility in (\"auth\", \"authpriv\") and ProcessName == \"sshd\"\n| extend SrcIP = extract(@\"from ((?:\\d{1,3}\\.){3}\\d{1,3})\", 1, SyslogMessage)\n| where SrcIP in (split(\"{{ips}}\", \",\"))\n| extend Outcome = case(SyslogMessage startswith \"Accepted\", \"success\",\n                        SyslogMessage has_any (\"Failed password\", \"Invalid user\", \"authentication failure\"), \"failure\",\n                        \"other\"),\n         User = extract(@\"for (?:invalid user )?(\\S+) from\", 1, SyslogMessage)\n| summarize failures = countif(Outcome == \"failure\"), successes = countif(Outcome == \"success\"),\n            users = make_set(User, 20), first_seen = min(TimeGenerated), last_seen = max(TimeGenerated)\n    by SrcIP, Computer",
+            "to_ids": false,
+            "disable_correlation": true,
+            "comment": "hunt.md step: sweep-ssh-auth"
+          },
+          {
+            "uuid": "5c6fba82-e637-5793-807c-ac1d9714f58e",
+            "object_relation": "query-language",
+            "type": "text",
+            "category": "Other",
+            "value": "KQL",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "e602bab7-1d2d-5058-9e78-e579aa6284aa",
+            "object_relation": "data-source",
+            "type": "text",
+            "category": "Other",
+            "value": "SIEM",
+            "to_ids": false,
+            "disable_correlation": true,
+            "comment": "target: siem"
+          },
+          {
+            "uuid": "22ac4d2b-c9a5-5cc0-903e-cb9d9619067b",
+            "object_relation": "platform",
+            "type": "text",
+            "category": "Other",
+            "value": "azure_log_analytics",
+            "to_ids": false,
+            "disable_correlation": true
+          },
+          {
+            "uuid": "710ea585-e9df-572c-afba-a45259fb3929",
+            "object_relation": "comment",
+            "type": "comment",
+            "category": "Other",
+            "value": "role: detection-candidate\nparameters: {{days}} ← lookback, {{ips}} ← $brute_force_ips",
+            "to_ids": false,
+            "disable_correlation": true
+          }
+        ],
+        "ObjectReference": [
+          {
+            "uuid": "f78da71d-c6b4-5716-ac14-24c8a95d9aaf",
+            "object_uuid": "074ec03d-f9f6-592f-b57d-e1236e7bbcdb",
+            "referenced_uuid": "82427e9c-a893-5143-bee9-f434ba671684",
+            "relationship_type": "tests",
+            "comment": "query tests hypothesis H1"
+          }
+        ]
+      }
+    ]
+  }
+}

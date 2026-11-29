@@ -71,6 +71,8 @@ parameters:
   #   default: ["<domain>"]
   #   from: { kind: article, ref: <url>, observed: 2026-01-01 }
   #   # reference it as `in~ (split("{{c2_domains}}", ","))` — members join with commas
+  #   # or let a query step refresh it on every run: `from: { kind: misp-event, step: <slug>, … }`
+  #   # and `out=$c2_domains` on that step (SPEC §3.7)
 
 # --- Abstract data sources / agents / people --------------------------------
 targets:
@@ -79,6 +81,7 @@ targets:
   # endpoint | network | identity | email | cloud-control-plane | cloud-workload | saas | ot-ics
   siem:   { category: siem,      name: SIEM, telemetry: [identity] }   # + optional per-runtime binding:
   # edr:  { category: endpoint,  name: EDR, huntbase: { product: msatp } }
+  # misp: { category: intel,     name: MISP }   # an intelligence source: no telemetry plane (SPEC §6)
   hunter: { agent: true,         name: Hunt agent }    # an agent; the runtime binds which one
   tier2:  { role: analyst,       name: Tier-2 analyst }
 
