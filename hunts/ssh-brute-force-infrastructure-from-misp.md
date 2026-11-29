@@ -142,7 +142,7 @@ SELECT value, event_id
 FROM attributes
 WHERE type IN ('ip-src', 'ip-dst')
   AND tags IN ('misp-galaxy:threat-actor="TeamTNT"', 'circl:incident-classification="brute-force"')
-  AND to_ids = 1
+  AND to_ids = TRUE
   AND timestamp >= '{{window}}'
 ```
 
