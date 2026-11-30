@@ -39,6 +39,7 @@ from huntmd.core import (
     Playbook,
     Step,
     hunt_block,
+    list_producers,
     parse_markdown,
     playbook_to_markdown,
     target_telemetry,
@@ -103,12 +104,12 @@ _HUNT_EX_TO_LANG = {
     "kusto": "kql", "kql": "kql", "spl": "spl", "esql": "esql", "eql": "eql", "kibana-query": "esdsl", "aql": "aql",
     "xql": "xql", "sigma": "sigma", "yara": "yara", "yara-l": "yara-l", "stix-pattern": "stix", "stix pattern": "stix",
     "sql": "sql", "osquery sql": "osquery", "cql": "cql", "shell": "shell", "powershell": "powershell",
-    "python": "python", "suricata-snort": "suricata",
+    "python": "python", "suricata-snort": "suricata", "mispql": "mispql", "storm": "storm",
 }
 #: hunt.md query language → the object's own ``query-language`` sane_default label.
 _LANG_TO_OBJECT_LABEL = {
     "kql": "KQL", "kusto": "KQL", "spl": "SPL", "eql": "EQL", "osquery": "OSQuery SQL", "yara-l": "YARA-L",
-    "stix": "STIX Pattern",
+    "stix": "STIX Pattern", "mispql": "MispQL", "storm": "Storm",
 }
 
 #: Run-result disposition (SPEC §12.1) → HUNT-EX ``outcome`` + finding ``outcome``.
@@ -407,6 +408,13 @@ def _query_object(pb: Playbook, ns: uuid.UUID, s: Step) -> dict:
         notes.append(_step_description(s))
     if s.params:
         notes.append("parameters: " + ", ".join(f"{{{{{k}}}}} ← {v}" for k, v in s.params.items()))
+    # A step that fills a typed indicator list (SPEC §3.7) says so, so a peer
+    # reading the object alone knows its rows feed later queries.
+    for name, producer in list_producers(pb).items():
+        if producer.slug == s.slug:
+            spec = (pb.meta.get("parameters") or {}).get(name) or {}
+            col = s.attrs.get("provenance")
+            notes.append(f"fills: {name} ({spec.get('type')}, from: {(spec.get('from') or {}).get('kind')})" + (f"; provenance column: {col}" if col else ""))
     if notes:
         attrs.append(a("comment", "\n".join(notes), type_="comment"))
     return _object("threat-hunt-query", ns, f"query:{s.slug}", attrs, comment=f"hunt.md step `{s.slug}`")

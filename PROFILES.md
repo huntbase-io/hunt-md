@@ -113,7 +113,11 @@ materializes and launches.
 binding hint) resolves to the tenant's connections; the referenced set becomes
 `required_product_slugs` for the compatibility check. Query `query_language` must
 map to a supported DSL (`kql, spl, esql, esdsl, aql, mysql, osquery, sqlite,
-cypher, stix`); others lint.
+cypher, stix, mispql, storm`); others lint. `mispql` runs against a MISP
+connection (`huntbase: { product: misp-feed }`, API mode — a feed-only
+connection cannot query); `storm` against a Vertex Synapse connection. Bind the
+target to the product so the step resolves to that connection rather than to
+whichever connection accepts the language.
 
 **Parameters.** `parameters:` → playbook parameters; `params=(q=name)` + `{{q}}`
 is the native substitution.
@@ -136,6 +140,11 @@ validation (§12) rather than during execution.
   scoping, not named runtime binding. An agent step extracts entities; downstream
   queries are session-scoped to them. The importer lints `in/out=$var` and
   applies this fallback.
+- **A list filled by a query step (SPEC §3.7)** → the consumer runs with the
+  list *parameter*: its snapshot `default`, or a value the launcher refreshed
+  before launch. The producer step still runs and its rows are kept with the
+  run, but they are not bound into the consumer by name. The linter says so on
+  both steps.
 - **`switch:`** → compiled to chained binary `checkpoint`s.
 - **`unavailable:`** → the node graph carries one `default` branch, so an
   `unavailable:` edge is materialised as `default` alongside `indeterminate:`.
@@ -268,7 +277,7 @@ searchable objects and tags MISP wants, and the exact source alongside them.
 |---|---|
 | frontmatter `name`, H1 description, `targets:` (data sources + `product` bindings) | `threat-hunt-context` — `hunt-title`, `purpose`, `data-source`, `tool`, `methodology`, `status` |
 | `hypothesis:` + `attack.tXXXX` labels | `threat-hunt-hypothesis` — `hypothesis`, `attack-id`, `hypothesis-id: H1`, `analysis` (a one-line-per-step summary of the flow), `status` |
-| every `query` step | one `threat-hunt-query` — `query`, `query-language`, `data-source` (the target), `platform` (its binding), `comment` (role + params + description); linked `tests` → the hypothesis |
+| every `query` step | one `threat-hunt-query` — `query`, `query-language`, `data-source` (the target), `platform` (its binding), `comment` (role + params + description, and `fills: <list>` when the step fills an indicator list, SPEC §3.7); linked `tests` → the hypothesis |
 | a paired ` ```<lang> portable ` block (SPEC §5.8) | MISP's own `sigma` / `yara` object — the rule, its title as `<lang>-rule-name`, a `context` naming the hunt.md step; linked `tests` → the hypothesis and `derived-from` → the query object |
 | a run result (SPEC §12), via `--result` | `threat-hunt-finding` — `outcome`, `conclusion` (disposition, per-step explanations, evidence summary, unexamined telemetry), `recommendation`; linked `concludes` → the hypothesis |
 | `series:` / `related:` (SPEC §3.8) | annotated event attributes (`… part 2/3`, `related hunt (<relation>): <reason>`); the hypothesis object's local id follows `series.index` |
@@ -280,11 +289,19 @@ searchable objects and tags MISP wants, and the exact source alongside them.
 **Tags.** The event carries `hunt-ex:content="hypothesis"` (+ `"query"`, +
 `"finding"` when a result is exported), `hunt-ex:query-language=` for each
 query language used (hunt.md `kql` → `kusto`, `stix` → `stix-pattern`, SQL
-dialects → `sql`, unknown → `other`), `hunt-ex:telemetry=` derived from target
+dialects → `sql`, `mispql`/`storm`/unknown → `other`), `hunt-ex:telemetry=` derived from target
 planes (SPEC §6: declared `telemetry:` on a store, or derived from a plane
 category — `siem` is a store, not a plane, so it contributes nothing on its
 own), and `hunt-ex:methodology=` (default `structured-hypothesis-driven`,
 since a hunt.md always has a hypothesis).
+
+A language HUNT-EX has no value for is tagged `other`, but the
+`threat-hunt-query` object's own `query-language` is free text, so it keeps the
+name (`MispQL`, `Storm`): a peer can still search for it, and a draft import
+restores the fence language from it. A MISP-to-MISP hunt — a `mispql` step that
+fills an indicator list from the instance, then a SIEM query over it — shares
+as both objects with the list's provenance in the first one's `comment`; see
+[`examples/misp-export/ssh-brute-force-infrastructure-from-misp.misp.json`](examples/misp-export/ssh-brute-force-infrastructure-from-misp.misp.json).
 
 The classification HUNT-EX asks for is read from the neutral `hunt:` block
 (SPEC §3.3) — `trigger`, `methodology`, `applicability`, `handoff` — and the
